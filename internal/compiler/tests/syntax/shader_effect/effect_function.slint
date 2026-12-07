@@ -47,4 +47,27 @@ export component Test inherits Window {
         fragment-shader: "fn effect(uv: vec2<f32>) -> vec4<f32> {\n    return vec4(amount, uv, nope);\n}";
 //                       >                                                                               <error{no definition in scope for identifier: `nope`: unknown identifier (at line 2, column 29 of the shader)}
     }
+
+    ShaderEffect {
+        in property <image> photo;
+        fragment-shader: "fn effect(uv: vec2<f32>, pos: vec2<f32>) -> vec4<f32> { return sample(photo, uv) + sample_level(photo, uv, 2.0) + load(photo, vec2<i32>(pos)); }";
+    }
+
+    ShaderEffect {
+        in property <image> photo;
+        fragment-shader: "fn effect(pos: vec2<f32>) -> vec4<f32> { return sample_at(photo, pos); }";
+//                       >                                                                         <error{'sample_at' can't read the image 'photo', which has no position. Use 'sample(photo, uv)' with 'uv' from 0 to 1 (at line 1, column 59 of the shader)}
+    }
+
+    ShaderEffect {
+        in property <image> photo;
+        fragment-shader: "fn effect(uv: vec2<f32>) -> vec4<f32> { return vec4(photo); }";
+//                       >                                                              <error{The image 'photo' can only be read with 'sample', 'sample_level', or 'load' (at line 1, column 53 of the shader)}
+    }
+
+    ShaderEffect {
+        in property <float> photo;
+//      >                        <error{The shader reads 'photo' as a texture, but the property 'photo' has type 'float'. Use an 'image' property, or bind an element with 'photo: @texture(element-id);'}
+        fragment-shader: "fn effect(uv: vec2<f32>) -> vec4<f32> { return sample(photo, uv); }";
+    }
 }
